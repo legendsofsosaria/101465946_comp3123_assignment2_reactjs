@@ -26,6 +26,10 @@ const employeeSchema = new Schema(
             maxlength: 254,
             match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/
         },
+        profile_picture: {
+            type: String,
+            default: null
+        },
         position: {
             type: String,
             required: true,

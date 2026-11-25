@@ -19,6 +19,7 @@ rate limiting, and application local logs.
 - Pino and pino-http: application and HTTP request logging
 - dotenv: Environment variable configuration
 - postman: API testing
+- Frontend: React (JavaScript), scaffolded with Vite, with ESLint for linting.
 
 ## Project Structure
 ```aiignore
@@ -26,6 +27,8 @@ rate limiting, and application local logs.
 ├── controllers/
 │   ├── employeeController.js
 │   └── userController.js
+├── frontend/
+│
 ├── logs/
 │   ├── app.log
 │   ├── error.log
@@ -172,6 +175,9 @@ Passwords are hashed before being stored in MongoDB. Plaintext passwords are not
 JWTs are used to authenticate requests to protected employee endpoints. Tokens are verified by authentication middleware before the request proceeds.
 Protected requests must include the JWT in the HTTP Authorization header using the bearer token.
 The authentication middleware verifies the token and attaches the decoded user information to the request. Requests with missing or invalid tokens are rejected.
+
+### Token Local Storage
+localStorage makes it easy to keep a user signed in and attach the JWT to Axios requests. The trade-off is that JavaScript running on the site can read the token, including malicious code injected through XSS. An HttpOnly cookie prevents JavaScript from reading the token directly. 
 
 ### Helmet
 Helmet is enabled to set HTTP security headers that help protect the application against common web vulnerabilities.

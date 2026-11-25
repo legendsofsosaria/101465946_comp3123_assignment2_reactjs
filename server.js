@@ -1,4 +1,5 @@
 const express = require('express')
+const multer = require('multer')
 const employeeRoutes = require("./routes/employees")
 const userRoutes = require("./routes/users")
 const mongoose = require('mongoose')
@@ -7,18 +8,30 @@ const helmet = require("helmet");
 const pinoHttp = require("pino-http");
 const { rateLimit } = require("express-rate-limit");
 const { logger } = require("./utils/logger");
+const cors = require("cors");
 
 
 dotenv.config();
 
 const app = express();
 
+// CORS configuration
+app.use(cors({
+    origin: process.env.CORS_ORIGIN,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+}));
+
 // MongoDB connection
 const SERVER_PORT = process.env.SERVER_PORT || 3002
 const CONNECTION_URL = process.env.MONGODB_URI || 'mongodb://localhost:27017/comp3123_assignment1'
 
 // Security headers
-app.use(helmet());
+app.use(helmet({
+    crossOriginResourcePolicy: {
+        policy: "cross-origin"
+    }
+}));
 
 // Parse incoming request bodies
 app.use(express.json());
