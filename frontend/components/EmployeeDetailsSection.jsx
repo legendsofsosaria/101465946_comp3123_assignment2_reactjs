@@ -15,8 +15,9 @@ const dateFormat = new Intl.DateTimeFormat('en-CA', {
     day: 'numeric',
     timeZone: 'UTC',
 })
-export default function EmployeeDetailsSection({employee}) {
-    return(
+export default function EmployeeDetailsSection({employee})
+{
+    return (
         <section>
             <h2>{employee.first_name} {employee.last_name}</h2>
 
@@ -24,9 +25,10 @@ export default function EmployeeDetailsSection({employee}) {
                 <img
                     src={new URL(employee.profile_picture, api.defaults.baseURL).href}
                     alt={`${employee.first_name} ${employee.last_name}`}
-                    width={120}
-                    height={120}
-                    style={{ objectFit: 'cover' }}
+                    width={248}
+                    height={248}
+                    className="rounded-corners"
+                    style={{objectFit: 'cover'}}
                 />
             ) : (
                 <p>No profile picture.</p>

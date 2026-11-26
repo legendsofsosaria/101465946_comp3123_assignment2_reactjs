@@ -2,7 +2,7 @@ const auth = require("../middleware/auth.js")
 const routes = require("express").Router();
 const validateRequest = require("../middleware/validateRequest");
 const {employeeValidationRules} = require("../validators/validationRules");
-const { upload } = require('../middleware/upload');
+const {upload} = require('../middleware/upload');
 
 const {
     getEmployees, createEmployee, getEmployeeId, updateEmployee, deleteEmployee, searchEmployee

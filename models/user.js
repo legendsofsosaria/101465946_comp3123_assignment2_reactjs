@@ -31,10 +31,11 @@ const userSchema = new Schema(
             maxlength: 100
         },
     },
-    { timestamps: true },
+    {timestamps: true},
 );
 
-userSchema.pre("save", async function () {
+userSchema.pre("save", async function ()
+{
     // Only hash the password if it's been modified or new
     if (!this.isModified("password")) return;
 

@@ -1,5 +1,5 @@
 const routes = require("express").Router();
-const { signup, login } = require("../controllers/userController");
+const {signup, login} = require("../controllers/userController");
 const {signupValidationRules, loginValidationRules} = require("../validators/validationRules");
 const validateRequest = require("../middleware/validateRequest");
 

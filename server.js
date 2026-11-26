@@ -6,9 +6,10 @@ const mongoose = require('mongoose')
 const dotenv = require('dotenv')
 const helmet = require("helmet");
 const pinoHttp = require("pino-http");
-const { rateLimit } = require("express-rate-limit");
-const { logger } = require("./utils/logger");
+const {rateLimit} = require("express-rate-limit");
+const {logger} = require("./utils/logger");
 const cors = require("cors");
+const path = require('path')
 
 
 dotenv.config();
@@ -35,7 +36,7 @@ app.use(helmet({
 
 // Parse incoming request bodies
 app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.urlencoded({extended: true}));
 
 // HTTP request logging
 app.use(
@@ -45,7 +46,8 @@ app.use(
         // Never log request headers, which can contain JWTs.
         // Exclude query strings in case they contain sensitive data.
         serializers: {
-            req(req) {
+            req(req)
+            {
                 return {
                     method: req.method,
                     url: req.url.split("?")[0]
@@ -54,12 +56,15 @@ app.use(
         },
 
         // Log unsuccessful responses at higher severity levels.
-        customLogLevel(req, res, err) {
-            if (err || res.statusCode >= 500) {
+        customLogLevel(req, res, err)
+        {
+            if (err || res.statusCode >= 500)
+            {
                 return "error";
             }
 
-            if (res.statusCode >= 400) {
+            if (res.statusCode >= 400)
+            {
                 return "warn";
             }
 
@@ -75,7 +80,8 @@ const apiLimiter = rateLimit({
     standardHeaders: true,
     legacyHeaders: false,
 
-    handler(req, res) {
+    handler(req, res)
+    {
         logger.warn(
             {
                 method: req.method,
@@ -99,12 +105,14 @@ app.use("/api/v1/user", userRoutes);
 app.use("/api/v1/emp", employeeRoutes);
 
 // Home page
-app.route("/").get((req, res) => {
+app.route("/").get((req, res) =>
+{
     res.send("<h1>Assignment 1</h1>");
 });
 
 // GET /health requirement
-app.get("/health", (req, res) => {
+app.get("/health", (req, res) =>
+{
     const dbConnected = mongoose.connection.readyState === 1;
 
     return res.status(dbConnected ? 200 : 503).json({
@@ -113,9 +121,13 @@ app.get("/health", (req, res) => {
     });
 });
 
+// Image upload
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')))
+
 
 // Handle unknown routes
-app.use((req, res) => {
+app.use((req, res) =>
+{
     return res.status(404).json({
         error: "Route not found"
     });
@@ -125,14 +137,16 @@ app.use((req, res) => {
 mongoose
     .connect(CONNECTION_URL)
     .then(() => console.log('MongoDB connected'))
-    .catch(err => {
-        logger.error({ err }, "MongoDB connection failed");
+    .catch(err =>
+    {
+        logger.error({err}, "MongoDB connection failed");
     });
 
 // Start server
-app.listen(SERVER_PORT, () =>{
+app.listen(SERVER_PORT, () =>
+{
     logger.info(
-        { port: SERVER_PORT },
+        {port: SERVER_PORT},
         "Server started successfully"
     );
 });

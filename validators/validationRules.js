@@ -27,12 +27,10 @@ const employeeValidationRules = [
         .notEmpty().withMessage("Position is required"),
 
     body("salary")
-        .custom(value =>
-            typeof value === "number" &&
-            Number.isFinite(value) &&
-            value >= 0
-        )
-        .withMessage("Salary must be a non-negative number"),
+        .isFloat({ min: 0 })
+        .withMessage("Salary must be a non-negative number")
+        .bail()
+        .toFloat(),
 
     body("date_of_joining")
         .isISO8601({ strict: true })

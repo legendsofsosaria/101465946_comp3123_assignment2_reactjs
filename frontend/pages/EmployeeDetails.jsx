@@ -3,25 +3,32 @@ import {useEffect, useState} from "react";
 import api from "../src/api/api.js";
 import EmployeeDetailsSection from "../components/EmployeeDetailsSection.jsx";
 
-export default function EmployeeDetails() {
-    const { id } = useParams()
+export default function EmployeeDetails()
+{
+    const {id} = useParams()
     const [employee, setEmployee] = useState(null)
     const [error, setError] = useState('')
 
-    useEffect(() => {
+    useEffect(() =>
+    {
         const controller = new AbortController()
 
-        async function loadEmployee() {
+        async function loadEmployee()
+        {
             setEmployee(null)
             setError('')
 
-            try {
+            try
+            {
                 const response = await api.get(`/api/v1/emp/employees/${id}`, {
                     signal: controller.signal,
                 })
                 setEmployee(response.data)
-            } catch (err) {
-                if (!controller.signal.aborted) {
+            }
+            catch (err)
+            {
+                if (!controller.signal.aborted)
+                {
                     setError(err.response?.data?.message || 'Could not load employee details.')
                 }
             }
@@ -32,15 +39,15 @@ export default function EmployeeDetails() {
     }, [id])
     return (
         <main>
-            <Link to="/employees">Back to employees</Link>
             <h1>Employee details</h1>
 
             {error && <p role="alert">{error}</p>}
             {!error && !employee && <p>Loading employee…</p>}
 
             {employee && (
-                <EmployeeDetailsSection employee={employee} />
+                <EmployeeDetailsSection employee={employee}/>
             )}
+            <Link to="/employees" className="btn btn-outline-primary btn-sm">Back to employees</Link>
         </main>
     )
 }

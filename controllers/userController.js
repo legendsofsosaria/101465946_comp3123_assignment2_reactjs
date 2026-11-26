@@ -1,20 +1,23 @@
 const UserModel = require("../models/user");
 const jwt = require("jsonwebtoken");
-const { promisify } = require("node:util");
-const { logger, errorLogger } = require("../utils/logger");
+const {promisify} = require("node:util");
+const {logger, errorLogger} = require("../utils/logger");
 
 // Sign up a new user
-const signup = async (req, res) => {
-    try {
-        const { username, email, password } = req.body;
+const signup = async (req, res) =>
+{
+    try
+    {
+        const {username, email, password} = req.body;
 
         // Check if they left one of the required fields empty
         if (
             ((!email || !email.trim()) && (!username || !username.trim())) ||
             !password || !password.trim()
-        ) {
+        )
+        {
             errorLogger.error(
-                { err: "Registrations field empty" },
+                {err: "Registrations field empty"},
             );
             return res.status(400).json({
                 message: "Email or username and password are required"
@@ -24,9 +27,10 @@ const signup = async (req, res) => {
         // Validate that the email looks like a valid email address
         const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-        if (!emailPattern.test(email)) {
+        if (!emailPattern.test(email))
+        {
             errorLogger.error(
-                { err: "Invalid email address provided" },
+                {err: "Invalid email address provided"},
             );
             return res.status(400).json({
                 message: "Please provide a valid email address"
@@ -40,15 +44,16 @@ const signup = async (req, res) => {
         // Check if email or username exists in the db
         const existingUser = await UserModel.findOne({
             $or: [
-                { email: normalizedEmail },
-                { username: normalizedUsername }
+                {email: normalizedEmail},
+                {username: normalizedUsername}
             ]
         });
 
         // If the user already exists, reject the registration
-        if (existingUser) {
+        if (existingUser)
+        {
             errorLogger.error(
-                { err: "Duplicate registration" },
+                {err: "Duplicate registration"},
             );
             return res.status(409).json({
                 message: "Username or email already exists"
@@ -66,7 +71,7 @@ const signup = async (req, res) => {
 
         // Log successfully saving employee
         logger.info(
-            { userId: newUser._id },
+            {userId: newUser._id},
             "User registered successfully"
         );
 
@@ -75,28 +80,32 @@ const signup = async (req, res) => {
             message: "User registered successfully"
         });
     }
-    // Handle errors and log them
-    catch (error) {
+        // Handle errors and log them
+    catch (error)
+    {
         errorLogger.error(
-            { err: error },
+            {err: error},
             "Failed to register user"
         );
-        return res.status(500).json({ message: "Server error" });
+        return res.status(500).json({message: "Server error"});
     }
 };
 
 // Log in a user
-const login = async (req, res) => {
-    try {
-        const { username, email, password } = req.body;
+const login = async (req, res) =>
+{
+    try
+    {
+        const {username, email, password} = req.body;
 
         // Check if any of the fields are empty
         if (
             ((!email || !email.trim()) && (!username || !username.trim())) ||
             !password || !password.trim()
-        ) {
+        )
+        {
             errorLogger.error(
-                { err: "Login fields left empty" },
+                {err: "Login fields left empty"},
             );
             return res.status(400).json({
                 message: "Email or username and password are required"
@@ -106,15 +115,16 @@ const login = async (req, res) => {
         // Convert email to lowercase
         const user = await UserModel.findOne(
             email
-                ? { email: email.toLowerCase() }
-                : { username: username }
+                ? {email: email.toLowerCase()}
+                : {username: username}
         ).select("+password");
 
 
         // username or email doesn't exist
-        if (!user) {
+        if (!user)
+        {
             errorLogger.error(
-                { err: "Invalid credentials" },
+                {err: "Invalid credentials"},
             );
             return res.status(401).json({
                 message: "Invalid credentials"
@@ -129,9 +139,10 @@ const login = async (req, res) => {
         const isPasswordValid = await comparePassword(password);
 
         // Password isn't valid
-        if (!isPasswordValid) {
+        if (!isPasswordValid)
+        {
             errorLogger.error(
-                { err: "Invalid credentials" },
+                {err: "Invalid credentials"},
             );
             return res.status(401).json({
                 message: "Invalid credentials"
@@ -140,27 +151,28 @@ const login = async (req, res) => {
 
         // Password is valid, assign the token
         const token = jwt.sign(
-            { id: user._id },
+            {id: user._id},
             process.env.JWT_SECRET,
-            { expiresIn: process.env.JWT_EXPIRES_IN || "1h" }
+            {expiresIn: process.env.JWT_EXPIRES_IN || "1h"}
         );
 
         // Log success
         logger.info(
-            { userId: user._id },
+            {userId: user._id},
             "User logged in successfully"
         );
 
-        return res.status(200).json({ token });
+        return res.status(200).json({token});
     }
         // Handle errors and log them
-    catch (error) {
+    catch (error)
+    {
         errorLogger.error(
-            { err: error },
+            {err: error},
             "Failed to log in user"
         );
-        return res.status(500).json({ message: "Server error" });
+        return res.status(500).json({message: "Server error"});
     }
 };
 
-module.exports = { signup, login };
+module.exports = {signup, login};
