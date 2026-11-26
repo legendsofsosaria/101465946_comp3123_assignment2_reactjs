@@ -1,7 +1,7 @@
 # Project:
 
 ### Application Purpose:
-This project is a RESTful Employee Management API built with Node.js, Express, MongoDB, and Mongoose. It allows users to register and log in,
+This project is a full-stack Employee Management app built with Node.js, Express, MongoDB, Mongoose, React(JavaScript), Vite, ESLint, React Router DOM, Axios, Bootstrap, Multer, and CORS. It allows users to register and log in,
 then manage employee records through authenticated API requests.
 The application includes user authentication, JWT-based authorization, input validation, employee ownership restrictions, security middleware,
 rate limiting, and application local logs. 
@@ -28,7 +28,34 @@ rate limiting, and application local logs.
 │   ├── employeeController.js
 │   └── userController.js
 ├── frontend/
-│
+│   ├── components/
+│   │   ├── EmployeeDetailsSection.jsx
+│   │   ├── EmployeeNav.jsx
+│   │   └── EmployeeTable.jsx
+│   ├── pages/
+│   │   ├── EmployeeDetails.jsx
+│   │   ├── EmployeeForm.jsx
+│   │   ├── Employees.jsx
+│   │   ├── Login.jsx
+│   │   └── Signup.jsx
+│   ├── public/
+│   ├── src/
+│   │   ├── api/
+│   │   │   └── api.js
+│   │   ├── assets/
+│   │   ├── styles/
+│   │   │   ├── app.css
+│   │   │   ├── index.css
+│   │   │   └── nav.css
+│   │   ├── App.jsx
+│   │   └── main.jsx  
+│   ├── .env.example
+│   ├── .gitignore
+│   ├── eslint.config.js
+│   ├── index.html
+│   ├── package.json
+│   ├── package-lock.json
+│   └── vite.config.js
 ├── logs/
 │   ├── app.log
 │   ├── error.log
@@ -59,6 +86,7 @@ rate limiting, and application local logs.
 #### Install the following before running the application:
 - Node.js and npm
 - MongoDB
+- 
 - Git
 - Postman (for API testing)
 
@@ -94,7 +122,7 @@ mongodb://localhost:27017/comp3123_assignment1
 If using MongoDB Atlas, configure MONGODB_URI in .env with your Atlas connection string and ensure your
 database user and network access are properly configured.
 
-#### 5) Start the application
+#### 5) Start the backend
 Run the command:
 ```aiignore
 node server.js
@@ -105,7 +133,39 @@ Once started, the API will be available at:
 http://localhost:3002
 ```
 
-#### 6) Test the API
+#### 6) Install and start the frontend
+
+Leave the backend running. Open a second terminal in the project root
+and run:
+
+```sh
+cd frontend
+npm install
+```
+
+Copy `frontend/.env.example` to `frontend/.env`. If you're using
+PowerShell, you can run this from the `frontend` directory:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Check that the API URL in `frontend/.env` points to the running backend.
+For local development, the backend runs at `http://localhost:3002`.
+
+Start the Vite development server:
+
+```sh
+npm run dev
+```
+
+Open `http://localhost:5173` in your browser. From there, sign up for
+an account or log in to open the employee list.
+
+If Vite starts on a different port, update `CORS_ORIGIN` in the
+backend's `.env` to match the frontend URL and restart the backend.
+
+#### 7) Test the API
 Open Postman and import the exported Postman collection included in the repository. 
 Run the requests to test registration, login, employee CRUD operations,, input validation,
 authentication, authorization, rate limiting, and the health-check endpoint.
@@ -122,32 +182,33 @@ http://localhost:3002
 ```
 #### User Endpoints
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/v1/user/signup` | Register a new user |
-| POST | `/api/v1/user/login` | Log in and receive a JWT |
+| Method | Endpoint              | Description                  |
+|--------|-----------------------|------------------------------|
+| POST   | `/api/v1/user/signup` | Register a new user          |
+| POST   | `/api/v1/user/login`  | Log in and receive a JWT     |
 
 Signup accepts the required user registration fields, including username, email, and password.
 Login accepts the supported username or email identifier and password.
 
 #### Employee Endpoints
 
-| Method | Endpoint                        | Description |
-|--------|---------------------------------|-------------|
-| POST | `/api/v1/emp/employees`         | Create a new employee |
-| GET | `/api/v1/emp/employees`         | Retrieve all employees belonging to the logged-in user |
-| GET | `/api/v1/emp/employees/{eid}`   | Retrieve an employee by ID |
-| PUT | `/api/v1/emp/employees/{eid}`   | Update an employee by ID |
-| DELETE | `/api/v1/emp/employees?eid=xxx` | Delete an employee by ID |
+| Method | Endpoint                        | Description                                                 |
+|--------|---------------------------------|-------------------------------------------------------------|
+| POST   | `/api/v1/emp/employees`         | Create a new employee (supports profile pic upload)         |
+| GET    | `/api/v1/emp/employees`         | Retrieve all employees belonging to the logged-in user      |
+| GET    | `/api/v1/emp/employees/{eid}`   | Retrieve one employee by ID belonging to the logged-in user |
+| PUT    | `/api/v1/emp/employees/{eid}`   | Update an employee by ID (supports profile pic upload)      |
+| DELETE | `/api/v1/emp/employees?eid=xxx` | Delete an employee by ID belonging to the logged-in user    |
+| GET    | `/api/v1/emp/employees/search`  | Search the user's employees by department and/or position   |
 
 Signup accepts the required user registration fields, including username, email, and password.
 
 Login accepts the supported username or email identifier and password.
 
 #### Health Check
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/health` | Reports application database connectivity |
+| Method | Endpoint     | Description                               |
+|--------|--------------|-------------------------------------------|
+| GET    | `/health`    | Reports application database connectivity |
 
 ## Authentication
 
@@ -161,15 +222,40 @@ A registered user submits their username OR email, and password through POST /ap
 When the credentials are valid, the API returns a JWT that can be used to authenticate subsequent requests.
 Invalid credentials are rejected.
 
+### Frontend Session Management
+After a successful login, the frontend stores the JWT in `localStorage`
+and redirects the user to `/employees`. The session survives a page
+refresh. An Axios request interceptor attaches the JWT to protected
+API requests using the `Authorization: Bearer <token>` header.
+
+If a signed-out user opens an employee page, the route guard redirects
+them to `/login`. If a protected request returns `401` because the token
+is invalid or expired, the frontend clears the stored token and redirects
+to `/login`. Logging out also clears the token.
+
 ### Protected Employee Endpoints/Authorization
 The application enforces per-user employee ownership.
 Each employee record references its owning user through a user identifier stored in MongoDB. When an authenticated user requests an employee record, the application checks that the record belongs to that user.
 The application applies ownership checks when retrieving, updating, and deleting employee records. Users cannot access or modify employee records belonging to other users.
-When an employee cannot be found for the authenticated user, the API returns a not-found response rather than revealing another user's employee record.
+When an employee cannot be found for the authenticated user, the API returns a not-found response rather than revealing another user's employee record. Employee searches apply the signed-in user's ID along with the department
+and position filters, so results only include employees owned by that user.
 
 ## Security
 Password Hashing
 Passwords are hashed before being stored in MongoDB. Plaintext passwords are not stored in the users collection.
+
+### CORS
+The backend uses `CORS_ORIGIN` to specify which frontend origin can
+call the API from a browser. For local development, the allowed origin
+is `http://localhost:5173`. The CORS configuration allows the
+`Authorization` header so Axios can send the JWT with protected requests.
+
+### Profile Picture Uploads
+Multer accepts profile picture uploads with JPEG, PNG, or WebP MIME
+types and enforces a limit of 2 MiB per file. The backend generates a
+UUID filename with the corresponding extension and saves the picture
+in `uploads/profile-pictures/`. If the directory doesn't exist, it is created.
+Uploaded files are excluded from Git.
 
 ### JWT Authentication
 JWTs are used to authenticate requests to protected employee endpoints. Tokens are verified by authentication middleware before the request proceeds.
