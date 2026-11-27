@@ -26,9 +26,30 @@ Assignment 2 reuses the comp3123_assignment1 MongoDB database so the existing te
 ## Project Structure
 ```aiignore
 101465946_comp3123_assignment1/
-├── controllers/
-│   ├── employeeController.js
-│   └── userController.js
+├── backend/
+│   ├── controllers/
+│   │   ├── employeeController.js
+│   │   └── userController.js
+│   ├── middleware/
+│   │   ├── auth.js
+│   │   └── validateRequest.js
+│   ├── models/
+│   │   ├── employee.js
+│   │   └── user.js
+│   ├── routes/
+│   │   ├── employees.js
+│   │   └── users.js
+│   ├── uploads/
+│   ├── utils/
+│   │   └── logger.js
+│   ├── validators/
+│   │   └── validationRules.js
+│   ├── .dockerignore
+│   ├── .env.example
+│   ├── Dockerfile
+│   ├── package.json
+│   ├── package-lock.json
+│   └── server.js
 ├── frontend/
 │   ├── components/
 │   │   ├── EmployeeDetailsSection.jsx
@@ -50,9 +71,11 @@ Assignment 2 reuses the comp3123_assignment1 MongoDB database so the existing te
 │   │   │   ├── index.css
 │   │   │   └── nav.css
 │   │   ├── App.jsx
-│   │   └── main.jsx  
+│   │   └── main.jsx
+│   ├── .dockerignore  
 │   ├── .env.example
 │   ├── .gitignore
+│   ├── Dockerfile
 │   ├── eslint.config.js
 │   ├── index.html
 │   ├── package.json
@@ -62,27 +85,11 @@ Assignment 2 reuses the comp3123_assignment1 MongoDB database so the existing te
 │   ├── app.log
 │   ├── error.log
 │   └── security.log
-├── middleware/
-│   ├── auth.js
-│   └── validateRequest.js
-├── models/
-│   ├── employee.js
-│   └── user.js
 ├── postman/
 │   └── Assignment1.postman_collection.json
-├── routes/
-│   ├── employees.js
-│   └── users.js
-├── utils/
-│   └── logger.js
-├── validators/
-│   └── validationRules.js
-├── .env.example
 ├── .gitignore
-├── package.json
-├── package-lock.json
-├── README.md
-└── server.js
+├── docker-compose.yml
+└── README.md
 ```
 ## Installation
 #### Install the following before running the application:
@@ -100,14 +107,75 @@ git clone <YOUR_GITHUB_REPOSITORY_URL>
 cd <YOUR_PROJECT_DIRECTORY>
 ```
 #### 2) Install Dependencies
-Run the following command in the project directory:
+### Run with Docker Compose
 
-```npm install```
+From the project root, create the backend and frontend environment files
+using the provided examples. Skip this step if you already have your `.env`
+files configured.
 
+```powershell
+Copy-Item backend/.env.example backend/.env
+Copy-Item frontend/.env.example frontend/.env
+```
+
+Set a private `JWT_SECRET` in `backend/.env`. For local Docker use,
+`CORS_ORIGIN` is `http://localhost:5173` and the frontend API URL is
+`http://localhost:3002`. Inside Compose, the backend connects to MongoDB
+using the service name `mongo` and the database name `comp3123_assignment1`.
+
+Start Docker Desktop. If Express or Vite is already running locally, stop
+those servers to free their ports. From the directory containing
+`docker-compose.yml`, run:
+
+```sh
+docker compose up --build
+```
+
+| Service | Purpose | Local address |
+| --- | --- | --- |
+| `frontend` | React employee management app | http://localhost:5173 |
+| `backend` | Express API | http://localhost:3002/health |
+| `mongo` | MongoDB database | Internal to the Compose network on port 27017 |
+| `mongo-express` | MongoDB web viewer | http://localhost:8081 |
+
+Open the backend health URL to verify that the database reports `Connected`,
+then open the frontend to sign up or log in. A fresh MongoDB volume starts
+empty, even if a database with the same name already exists on the host.
+
+Docker volumes preserve MongoDB records and uploaded profile pictures
+between container restarts. To stop the application while keeping those
+volumes, run this from the project root:
+
+```sh
+docker compose down
+```
+
+### Run the backend locally
+
+From the project root:
+
+```powershell
+cd backend
+npm install
+```
+
+On first setup, copy `.env.example` to `.env` inside `backend/` and configure
+the values listed in the Configuration section. Start MongoDB if using a
+local installation, then run this from `backend/`:
+
+```powershell
+node server.js
+```
+
+Open `http://localhost:3002/health` to verify the database connection.
 #### 3) Configure Environment Variables
-Create a .env file in the project root using .env.example as a template.
-Configure the required values: 
+Copy `backend/.env.example` to `backend/.env`. If you're using
+PowerShell, you can run this from the `backend` directory:
 
+```powershell
+Copy-Item .env.example .env
+```
+Configure the environment variables:
 ```aiignore
 JWT_SECRET=your_jwt_secret_key_here
 JWT_EXPIRES_IN=10m
