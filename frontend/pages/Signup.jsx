@@ -1,4 +1,4 @@
-import {useNavigate} from "react-router-dom";
+import {Link, useNavigate} from "react-router-dom";
 import {useState} from "react";
 import api from "../src/api/api.js";
 
@@ -35,30 +35,42 @@ export default function Signup()
         <main>
             <h1>Signup</h1>
 
-            <form onSubmit={handleSubmit}>
-                <p>
-                    <label>
-                        Email
-                        <input type="email" name="email" autoComplete="email" required/>
-                    </label>
-                </p>
+            <div className="row g-3 justify-content-center">
+                <div className="col-12 col-md-6 h">
+                    <form className="general-form" onSubmit={handleSubmit}>
+                        <p>
+                            <label className="form-label">
+                                Email
+                                <input className="form-control" type="email" name="email" autoComplete="email" required/>
+                            </label>
+                        </p>
 
-                <p>
-                    <label>
-                        Username
-                        <input type="username" name="username" autoComplete="username" required/>
-                    </label>
-                </p>
+                        <p>
+                            <label className="form-label">
+                                Username
+                                <input className="form-control" type="username" name="username" autoComplete="username" required/>
+                            </label>
+                        </p>
 
-                <p>
-                    <label>
-                        Password
-                        <input type="password" name="password" autoComplete="password" required/>
-                    </label>
-                </p>
-                {error && <p role="alert">{error}</p>}
-                <button type="submit">Signup</button>
-            </form>
+                        <p>
+                            <label className="form-label">
+                                Password
+                                <input className="form-control" type="password" name="password" autoComplete="password" required/>
+                            </label>
+                        </p>
+                        {error && <p role="alert">{error}</p>}
+                        <div className="d-flex gap-2">
+                            <button type="submit" className="btn btn-main">
+                                Signup
+                            </button>
+
+                            <Link to="/login" className="btn btn-main">
+                                Log in
+                            </Link>
+                        </div>
+                    </form>
+                </div>
+            </div>
         </main>
     )
 }

@@ -1,0 +1,21 @@
+.navbar {
+    background-image: linear-gradient(to right, rgb(171, 137, 198), rgba(141, 69, 209, 0.8), rgb(189, 168, 207));
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+}
+
+.link-light {
+    text-decoration: none;
+    padding: 0 160px;
+}
+
+a:hover {
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15), 0 0 12px rgba(255, 255, 255, 0.5);
+    color: #1c1c5d;
+}
+
+.nav-text {
+    font-family: "Copperplate Gothic Bold", serif;
+    font-size: 2.0em;
+}

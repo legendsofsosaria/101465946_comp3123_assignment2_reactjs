@@ -39,15 +39,17 @@ export default function EmployeeDetails()
     }, [id])
     return (
         <main>
-            <h1>Employee details</h1>
+            <div className="details-page">
+                <h1>Employee details</h1>
 
-            {error && <p role="alert">{error}</p>}
-            {!error && !employee && <p>Loading employee…</p>}
+                {error && <p role="alert">{error}</p>}
+                {!error && !employee && <p>Loading employee…</p>}
 
-            {employee && (
-                <EmployeeDetailsSection employee={employee}/>
-            )}
-            <Link to="/employees" className="btn btn-outline-primary btn-sm">Back to employees</Link>
+                {employee && (
+                    <EmployeeDetailsSection employee={employee}/>
+                )}
+                <Link to="/employees" className="btn btn-outline-primary btn-sm">Back to employees</Link>
+            </div>
         </main>
     )
 }

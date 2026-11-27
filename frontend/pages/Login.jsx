@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {useNavigate} from 'react-router-dom'
+import {Link, useNavigate} from 'react-router-dom'
 import api from '../src/api/api.js'
 
 export default function Login()
@@ -38,23 +38,37 @@ export default function Login()
         <main>
             <h1>Login</h1>
 
-            <form onSubmit={handleSubmit}>
-                <p>
-                    <label>
-                        Username or email
-                        <input type="text" name="identifier" autoComplete="username" required/>
-                    </label>
-                </p>
+            <div className="row g-3 justify-content-center">
+                <div className="col-12 col-md-6 h">
+                    <form className="general-form" onSubmit={handleSubmit}>
+                        <p>
+                            <label className="form-label">
+                                Username or email
+                                <input className="form-control" type="text" name="identifier" autoComplete="username"
+                                       required/>
+                            </label>
+                        </p>
 
-                <p>
-                    <label>
-                        Password
-                        <input type="password" name="password" autoComplete="current-password" required/>
-                    </label>
-                </p>
-                {error && <p role="alert">{error}</p>}
-                <button type="submit">Log in</button>
-            </form>
+                        <p>
+                            <label className="form-label">
+                                Password
+                                <input className="form-control" type="password" name="password"
+                                       autoComplete="current-password" required/>
+                            </label>
+                        </p>
+                        {error && <p role="alert">{error}</p>}
+                        <div className="d-flex gap-2">
+                            <button type="submit" className="btn btn-main">
+                                Log in
+                            </button>
+
+                            <Link to="/signup" className="btn btn-main">
+                                Sign up
+                            </Link>
+                        </div>
+                    </form>
+                </div>
+            </div>
         </main>
     )
 }

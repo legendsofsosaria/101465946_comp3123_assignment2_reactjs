@@ -1,12 +1,12 @@
 import {useEffect, useState} from 'react'
 import api from '../src/api/api.js'
 import EmployeeTable from '../components/EmployeeTable.jsx'
-import {Link} from "react-router-dom";
 
 
 export default function Employees()
 {
     const [employees, setEmployees] = useState(null)
+    const [hasActiveFilters, setHasActiveFilters] = useState(false)
     const [error, setError] = useState('')
 
     // Delete the employee using the id of the employee
@@ -54,6 +54,7 @@ export default function Employees()
                 : await api.get(searchEndpoint)
 
             setEmployees(searchResponse.data)
+            setHasActiveFilters(Boolean(department.trim() || position.trim()))
         }
         catch (err)
         {
@@ -88,37 +89,61 @@ export default function Employees()
         return () => controller.abort()
     }, [])
     return (
-        <main>
+        <main className="container py-4">
             <h1>Employees List</h1>
             {error && <p role="alert">{error}</p>}
-            {!error && employees === null && <p>Loading employees…</p>}
-            {employees?.length === 0 && <p>No employees yet.</p>}
+            {!error && employees === null && <h5 className="text-center">Loading employees…</h5>}
+            {!error && employees?.length === 0 && (
+                <h5 className="text-center">
+                    {hasActiveFilters
+                        ? 'No employees match these filters.'
+                        : 'No employees yet.'}
+                </h5>
+            )}
 
             {/* Search box, clear, add button above the table */}
-            <form onSubmit={handleSearch}>
-                <label>
-                    Department
-                    <input type="searchType" name="department"/>
-                </label>
+            <div className="d-flex justify-content-center">
+                <form onSubmit={handleSearch} className="employee-search mb-3">
+                    <div className="row g-3 align-items-end">
+                        <label className="col-12 col-sm-6 col-lg mb-0">
+                            Department
+                            <input
+                                type="search"
+                                name="department"
+                                className="form-control mt-1"
+                            />
+                        </label>
 
-                <label>
-                    Position
-                    <input type="searchType" name="position"/>
-                </label>
-                <button type="submit">Search</button>
-                <button
-                    type="button"
-                    onClick={(event) =>
-                    {
-                        const form = event.currentTarget.form
-                        form.reset()
-                        form.requestSubmit()
-                    }}
-                >
-                    Clear Filter
-                </button>
-                <Link to={`/employees/add`} className="btn btn-outline-secondary btn-sm">Add Employee</Link>{' '}
-            </form>
+                        <label className="col-12 col-sm-6 col-lg mb-0">
+                            Position
+                            <input
+                                type="search"
+                                name="position"
+                                className="form-control mt-1"
+                            />
+                        </label>
+
+                        <div className="col-12 col-lg-auto d-flex flex-wrap gap-2">
+                            <button type="submit" className="btn btn-main">
+                                Search
+                            </button>
+                            <button
+                                type="button"
+                                className="btn btn-main"
+                                onClick={(event) =>
+                                {
+                                    const form = event.currentTarget.form
+                                    form.reset()
+                                    form.requestSubmit()
+                                }}
+                            >
+                                Clear filters
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
             {/* Employee List table */}
             {employees && employees.length > 0 && (
                 <EmployeeTable employees={employees} onDelete={handleDelete}/>

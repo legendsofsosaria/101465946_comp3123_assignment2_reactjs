@@ -86,73 +86,86 @@ export default function EmployeeForm()
     if (id && employee?._id !== id) return <p>Loading employee…</p>
 
     return (<main>
-
-            <form onSubmit={handleSubmit}>
-                <label>
-                    First Name
-                    <input className="form-control"
-                           name="first_name"
-                           defaultValue={employee?.first_name ?? ''}
-                           required
-                    />
-                </label>
-                <label>Last Name
-                    <input className="form-control"
-                           name="last_name"
-                           defaultValue={employee?.last_name ?? ''}
-                           required
-                    />
-                </label>
-                <label>Profile Picture
-                    <input className="form-control"
-                           type="file"
-                           name="profile_picture"
-                    />
-                </label>
-                <label>Email
-                    <input className="form-control"
-                           type="email"
-                           name="email"
-                           defaultValue={employee?.email ?? ''}
-                           required
-                    />
-                </label>
-                <label>Position
-                    <input className="form-control"
-                           name="position"
-                           defaultValue={employee?.position ?? ''}
-                           required
-                    />
-                </label>
-                <label>Salary
-                    <input className="form-control"
-                           type="number"
-                           step="0.01"
-                           name="salary"
-                           defaultValue={employee?.salary ?? ''}
-                           required
-                    />
-                </label>
-                <label>Department
-                    <input className="form-control"
-                           name="department"
-                           defaultValue={employee?.department ?? ''}
-                           required
-                    />
-                </label>
-                <label>Date of Joining
-                    <input className="form-control"
-                           type="date"
-                           name="date_of_joining"
-                           defaultValue={employee?.date_of_joining?.slice(0, 10) ?? ''}
-                           required
-                    />
-                </label>
-                {error && <p role="alert">{error}</p>}
-                <button type="submit" disabled={saving}>
-                    {saving ? 'Saving…' : id ? 'Update employee' : 'Add employee'}
-                </button>
-            </form>
+            <div className="row g-3 justify-content-center">
+                <div className="col-12 col-md-6 h">
+                    <form className="general-form d-flex flex-column gap-3" onSubmit={handleSubmit}>
+                        <h1>{saving ? 'Saving…' : id ? 'Edit employee' : 'Add employee'}</h1>
+                        <label className="form-label mb-0">
+                            First Name
+                            <input className="form-control"
+                                   name="first_name"
+                                   defaultValue={employee?.first_name ?? ''}
+                                   required
+                            />
+                        </label>
+                        <label className="form-label mb-0">
+                            Last Name
+                            <input className="form-control"
+                                   name="last_name"
+                                   defaultValue={employee?.last_name ?? ''}
+                                   required
+                            />
+                        </label>
+                        <label className="form-label mb-0">
+                            Profile Picture
+                            <input className="form-control"
+                                   type="file"
+                                   name="profile_picture"
+                            />
+                        </label>
+                        <label className="form-label mb-0">
+                            Email
+                            <input className="form-control"
+                                   type="email"
+                                   name="email"
+                                   defaultValue={employee?.email ?? ''}
+                                   required
+                            />
+                        </label>
+                        <label className="form-label mb-0">
+                            Position
+                            <input className="form-control"
+                                   name="position"
+                                   defaultValue={employee?.position ?? ''}
+                                   required
+                            />
+                        </label>
+                        <label className="form-label mb-0">
+                            Salary
+                            <input className="form-control"
+                                   type="number"
+                                   step="0.01"
+                                   name="salary"
+                                   defaultValue={employee?.salary ?? ''}
+                                   required
+                            />
+                        </label>
+                        <label className="form-label mb-0">
+                            Department
+                            <input className="form-control"
+                                   name="department"
+                                   defaultValue={employee?.department ?? ''}
+                                   required
+                            />
+                        </label>
+                        <label className="form-label mb-0">
+                            Date of Joining
+                            <input className="form-control"
+                                   type="date"
+                                   name="date_of_joining"
+                                   defaultValue={employee?.date_of_joining?.slice(0, 10) ?? ''}
+                                   required
+                            />
+                        </label>
+                        {error && <p role="alert">{error}</p>}
+                        <div className="d-flex justify-content-center align-items-center">
+                            <button type="submit" className="btn btn-main" disabled={saving}>
+                                {saving ? 'Saving…' : id ? 'Update employee' : 'Add employee'}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
         </main>
     )
 }
