@@ -1,7 +1,7 @@
 node_modules/
 .idea/
 .env
-backend/.envgit add
+backend/.env
 frontend/.env
-logs/*.log
+backend/logs/*.log
 /backend/uploads/profile-pictures/*
