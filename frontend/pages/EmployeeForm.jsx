@@ -10,6 +10,8 @@ export default function EmployeeForm()
     const {id} = useParams()
     const [employee, setEmployee] = useState(null)
     const [loadError, setLoadError] = useState('')
+    const [selectedPhoto, setSelectedPhoto] = useState(null)
+    const [previewUrl, setPreviewUrl] = useState('')
 
     useEffect(() =>
     {
@@ -41,6 +43,48 @@ export default function EmployeeForm()
         return () => controller.abort()
     }, [id])
 
+    useEffect(() =>
+    {
+        if (!(selectedPhoto instanceof File))
+        {
+            setPreviewUrl('')
+            return
+        }
+
+        const url = URL.createObjectURL(selectedPhoto)
+        setPreviewUrl(url)
+
+        return () => URL.revokeObjectURL(url)
+    }, [selectedPhoto])
+
+
+    // Client-side validation for the profile picture
+    function handlePhotoChange(event)
+    {
+        const input = event.currentTarget
+        const file = input.files?.[0]
+        const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
+
+        setError('')
+
+        if (file && !allowedTypes.includes(file.type))
+        {
+            setError('Choose a JPEG, PNG, or WebP image.')
+        }
+        else if (file && file.size > 2 * 1024 * 1024)
+        {
+            setError('Choose an image that is 2 MB or smaller.')
+        }
+        else
+        {
+            setSelectedPhoto(file ?? null)
+            return
+        }
+
+        input.value = ''
+        setSelectedPhoto(null)
+    }
+
     async function handleSubmit(event)
     {
         event.preventDefault()
@@ -70,7 +114,11 @@ export default function EmployeeForm()
             {
                 await api.post('/api/v1/emp/employees', body)
             }
-            navigate('/employees')
+            navigate('/employees', {
+                state: {
+                    successMessage: id ? 'Employee updated.' : 'Employee added.'
+                }
+            })
         }
         catch (err)
         {
@@ -85,6 +133,9 @@ export default function EmployeeForm()
     if (id && loadError) return <p role="alert">{loadError}</p>
     if (id && employee?._id !== id) return <p>Loading employee…</p>
 
+    // Employee form is shared between both Add and Update employee
+    // Fields are pre-filled with data if the user is in the edit route.
+    // Fields are empty for Add employee route
     return (<main>
             <div className="row g-3 justify-content-center">
                 <div className="col-12 col-md-6 h">
@@ -108,11 +159,25 @@ export default function EmployeeForm()
                         </label>
                         <label className="form-label mb-0">
                             Profile Picture
-                            <input className="form-control"
-                                   type="file"
-                                   name="profile_picture"
+                            <input
+                                className="form-control"
+                                type="file"
+                                name="profile_picture"
+                                accept="image/jpeg,image/png,image/webp"
+                                onChange={handlePhotoChange}
                             />
                         </label>
+
+                        {previewUrl && (
+                            <img
+                                src={previewUrl}
+                                alt="Preview of the selected employee photo"
+                                className="img-thumbnail align-self-start"
+                                width={120}
+                                height={120}
+                                style={{objectFit: 'cover'}}
+                            />
+                        )}
                         <label className="form-label mb-0">
                             Email
                             <input className="form-control"
@@ -169,4 +234,3 @@ export default function EmployeeForm()
         </main>
     )
 }
-// Form to create new employee

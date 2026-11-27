@@ -19,18 +19,18 @@ export default function EmployeeTable({employees, onDelete})
                 {employees.map((employee) => (
                     <tr key={employee._id}>
                         <td className="employee-photo">
-                            {employee.profile_picture ? (
-                                <img
-                                    src={new URL(employee.profile_picture, api.defaults.baseURL).href}
-                                    alt={`${employee.first_name} ${employee.last_name}`}
-                                    width={98}
-                                    height={98}
-                                    className="img-thumbnail"
-                                    style={{objectFit: 'cover'}}
-                                />
-                            ) : (
-                                '—'
-                            )}
+                            <img
+                                src={employee.profile_picture
+                                    ? new URL(employee.profile_picture, api.defaults.baseURL).href
+                                    : '/employee-placeholder.png'}
+                                alt={employee.profile_picture
+                                    ? `${employee.first_name} ${employee.last_name}`
+                                    : 'No profile picture'}
+                                width={98}
+                                height={98}
+                                className="img-thumbnail"
+                                style={{ objectFit: 'cover' }}
+                            />
                         </td>
                         <td className="employee-name">
                             {employee.first_name} {employee.last_name}

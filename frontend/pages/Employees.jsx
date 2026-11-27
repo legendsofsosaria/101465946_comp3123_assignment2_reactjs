@@ -1,4 +1,5 @@
 import {useEffect, useState} from 'react'
+import {useLocation} from 'react-router-dom'
 import api from '../src/api/api.js'
 import EmployeeTable from '../components/EmployeeTable.jsx'
 
@@ -17,11 +18,13 @@ export default function Employees()
         if (!window.confirm(`Delete ${name}? This cannot be undone.`)) return
 
         setError('')
+        setSuccessMessage('')
 
         try
         {
             await api.delete(`/api/v1/emp/employees`, {params: {eid: employee._id}})
             setEmployees(current => current.filter(row => row._id !== employee._id))
+            setSuccessMessage(`${employee.first_name} ${employee.last_name} was deleted.`)
         }
         catch (err)
         {
@@ -88,9 +91,16 @@ export default function Employees()
         loadEmployees()
         return () => controller.abort()
     }, [])
+    const { state } = useLocation()
+    const [successMessage, setSuccessMessage] = useState(state?.successMessage ?? '')
     return (
         <main className="container py-4">
             <h1>Employees List</h1>
+            {successMessage && (
+                <p className="text-center text-success" role="status">
+                    {successMessage}
+                </p>
+            )}
             {error && <p role="alert">{error}</p>}
             {!error && employees === null && <h5 className="text-center">Loading employees…</h5>}
             {!error && employees?.length === 0 && (

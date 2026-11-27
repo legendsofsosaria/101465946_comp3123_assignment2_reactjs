@@ -5,6 +5,8 @@ import Signup from '../pages/Signup'
 import EmployeeDetails from "../pages/EmployeeDetails.jsx"
 import EmployeeNav from "../components/EmployeeNav.jsx";
 import EmployeeForm from "../pages/EmployeeForm.jsx";
+import GuestNav from "../components/GuestNav.jsx";
+import NotFound from "../pages/NotFound.jsx";
 
 function RequireAuth()
 {
@@ -27,8 +29,10 @@ export default function App()
 {
     return (
         <Routes>
-            <Route path="/login" element={<Login/>}/>
-            <Route path="/signup" element={<Signup/>}/>
+            <Route element={<><GuestNav /><Outlet /></>}>
+                <Route path="/login" element={<Login/>}/>
+                <Route path="/signup" element={<Signup/>}/>
+            </Route>
 
             <Route element={<RequireAuth/>}>
                 {/* Employee List w/ Search */}
@@ -42,6 +46,7 @@ export default function App()
             </Route>
 
             <Route path="/" element={<Navigate to="/employees" replace/>}/>
+            <Route path="*" element={<NotFound />} />
         </Routes>
     )
 }

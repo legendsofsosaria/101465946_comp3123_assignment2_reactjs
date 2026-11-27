@@ -1,4 +1,5 @@
 import api from "../src/api/api.js";
+import {Link} from "react-router-dom";
 
 // Format the salary to include $ and ,
 const salaryFormat = new Intl.NumberFormat('en-CA', {
@@ -21,18 +22,18 @@ export default function EmployeeDetailsSection({employee})
         <section>
             <h2>{employee.first_name} {employee.last_name}</h2>
 
-            {employee.profile_picture ? (
-                <img
-                    src={new URL(employee.profile_picture, api.defaults.baseURL).href}
-                    alt={`${employee.first_name} ${employee.last_name}`}
-                    width={248}
-                    height={248}
-                    className="rounded-corners"
-                    style={{objectFit: 'cover'}}
-                />
-            ) : (
-                <p>No profile picture.</p>
-            )}
+            <img
+                src={employee.profile_picture
+                    ? new URL(employee.profile_picture, api.defaults.baseURL).href
+                    : '/employee-placeholder.png'}
+                alt={employee.profile_picture
+                    ? `${employee.first_name} ${employee.last_name}`
+                    : 'No profile picture'}
+                width={248}
+                height={248}
+                className="img"
+                style={{ objectFit: 'cover' }}
+            />
 
             <dl>
                 <dt>Employee ID</dt>
@@ -53,6 +54,13 @@ export default function EmployeeDetailsSection({employee})
                 <dt>Date of joining</dt>
                 <dd>{dateFormat.format(new Date(employee.date_of_joining))}</dd>
             </dl>
+            <Link
+                to={`/employees/${employee._id}/edit`}
+                className="btn btn-outline-secondary btn-sm"
+            >
+                Edit
+            </Link>
+            <Link to="/employees" className="btn btn-outline-primary btn-sm">Back to employees</Link>
         </section>
     )
 }

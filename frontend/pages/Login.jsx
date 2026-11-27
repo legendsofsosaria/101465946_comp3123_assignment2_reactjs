@@ -1,27 +1,37 @@
 import {useState} from 'react'
-import {Link, useNavigate} from 'react-router-dom'
+import {Link, useLocation, useNavigate} from 'react-router-dom'
 import api from '../src/api/api.js'
 
 export default function Login()
 {
     const navigate = useNavigate()
+    const { state } = useLocation()
+    const [identifier, setIdentifier] = useState('')
+    const [password, setPassword] = useState('')
+    const [submitting, setSubmitting] = useState(false)
     const [error, setError] = useState('')
 
     async function handleSubmit(event)
     {
         event.preventDefault()
-        setError('')
+        if (submitting) return
 
-        const loginForm = new FormData(event.currentTarget)
+        const loginIdentifier = identifier.trim()
+
+        if (!loginIdentifier || !password.trim())
+        {
+            setError('Enter your username or email and your password.')
+            return
+        }
+
+        setError('')
+        setSubmitting(true)
 
         try
         {
-            const identifier = loginForm.get('identifier').trim()
-            const password = loginForm.get('password')
-
-            const credentials = identifier.includes('@')
-                ? {email: identifier, password}
-                : {username: identifier, password}
+            const credentials = loginIdentifier.includes('@')
+                ? {email: loginIdentifier, password}
+                : {username: loginIdentifier, password}
 
             const pageResponse = await api.post('/api/v1/user/login', credentials)
 
@@ -30,7 +40,11 @@ export default function Login()
         }
         catch (err)
         {
-            setError(err.response?.data?.message || 'Unable to login. Please try again.')
+            setError(err.response?.data?.message || 'Unable to log in. Please try again.')
+        }
+        finally
+        {
+            setSubmitting(false)
         }
     }
 
@@ -38,28 +52,48 @@ export default function Login()
         <main>
             <h1>Login</h1>
 
+            {state?.successMessage && (
+                <p className="text-center text-success" role="status">
+                    {state.successMessage}
+                </p>
+            )}
+
             <div className="row g-3 justify-content-center">
                 <div className="col-12 col-md-6 h">
                     <form className="general-form" onSubmit={handleSubmit}>
                         <p>
                             <label className="form-label">
                                 Username or email
-                                <input className="form-control" type="text" name="identifier" autoComplete="username"
-                                       required/>
+                                <input
+                                    className="form-control"
+                                    type={identifier.includes('@') ? 'email' : 'text'}
+                                    name="identifier"
+                                    autoComplete="username"
+                                    value={identifier}
+                                    onChange={(event) => setIdentifier(event.target.value)}
+                                    required
+                                />
                             </label>
                         </p>
 
                         <p>
                             <label className="form-label">
                                 Password
-                                <input className="form-control" type="password" name="password"
-                                       autoComplete="current-password" required/>
+                                <input
+                                    className="form-control"
+                                    type="password"
+                                    name="password"
+                                    autoComplete="current-password"
+                                    value={password}
+                                    onChange={(event) => setPassword(event.target.value)}
+                                    required
+                                />
                             </label>
                         </p>
                         {error && <p role="alert">{error}</p>}
                         <div className="d-flex gap-2">
-                            <button type="submit" className="btn btn-main">
-                                Log in
+                            <button type="submit" className="btn btn-main" disabled={submitting}>
+                                {submitting ? 'Logging in…' : 'Log in'}
                             </button>
 
                             <Link to="/signup" className="btn btn-main">

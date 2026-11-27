@@ -6,6 +6,8 @@ then manage employee records through authenticated API requests.
 The application includes user authentication, JWT-based authorization, input validation, employee ownership restrictions, security middleware,
 rate limiting, and application local logs. 
 
+Assignment 2 reuses the comp3123_assignment1 MongoDB database so the existing test users and employee records can be used to demonstrate search and verify employee ownership across accounts.
+
 ### Technologies Used:
 - Node.js: JavaScript runtime
 - Express.js: REST API framework

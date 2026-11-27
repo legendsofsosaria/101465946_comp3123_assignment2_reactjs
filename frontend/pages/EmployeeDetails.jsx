@@ -48,7 +48,6 @@ export default function EmployeeDetails()
                 {employee && (
                     <EmployeeDetailsSection employee={employee}/>
                 )}
-                <Link to="/employees" className="btn btn-outline-primary btn-sm">Back to employees</Link>
             </div>
         </main>
     )
